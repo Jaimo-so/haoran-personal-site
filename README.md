@@ -95,7 +95,7 @@ npm run dev
 - 首页：`/`
 - 后台：`/admin`
 - 公众号文章转载：`/admin/posts` →「转载公众号文章」，下载并安装 Chrome 扩展。在能正常阅读原文的 Chrome 中点击「转载到我的网站」，扩展自动获取标题、完整正文和图片，保存为网站文章草稿并打开编辑器；核对后点击「发布到网站」。扩展的首次配置见 `ecosystem/chrome-clipper/README.md`。浏览器模式不会由网站服务器重新请求微信文章。
-- 项目管理：`/admin/projects`，支持新增、编辑、删除、搜索、显示/隐藏和上下排序；保存后同步首页“我的项目”。网站地址和 GitHub 仓库地址分别选填，对应首页的两个按钮；未填写的入口显示为不可用，编辑时可预览卡片。工具箱的整张卡片直接打开工具链接。
+- 项目管理：`/admin/projects`，支持新增、编辑、删除、搜索、显示/隐藏和上下排序；保存后同步首页“我的项目”。网站地址和 GitHub 仓库地址分别选填；卡片链接优先打开网站，缺少网站时打开 GitHub，GitHub 入口单独显示。工具箱的整张卡片直接打开工具链接。
 - 编辑器：`/editor`
 
 项目管理首次访问会自动建立数据表，并保留原有的“AI 产品拆解”“原型与实验”“学习与复盘”三项内容。已有站点也可应用 `db/migrations/007_add_managed_projects.sql`；重复初始化或重新执行该迁移不会恢复已删除的项目。
@@ -151,3 +151,5 @@ npm run preview
 - GitHub：<https://github.com/joeseesun>
 - X / Twitter：<https://x.com/vista8>
 - Blog：<https://blog.qiaomu.ai/>
+
+首次初始化新数据库可使用 `bash scripts/cf-deploy.sh --init`；常规部署使用 `bash scripts/cf-deploy.sh`，已有数据库按需执行增量迁移。
