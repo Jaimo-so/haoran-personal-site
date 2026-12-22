@@ -51,52 +51,33 @@ const DEFAULT_TOOLS: ManagedToolInput[] = [
   },
 ]
 
-let infrastructureReady = false
+const initialization = new WeakMap<D1Database, Promise<void>>()
 
-export async function ensureManagedToolsInfrastructure(db: D1Database) {
-  if (infrastructureReady) return
-
-  const existing = await db
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'managed_tools'")
-    .first<{ name: string }>()
-
-  if (!existing) {
-    await db.prepare(`
-      CREATE TABLE managed_tools (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        category TEXT NOT NULL DEFAULT '开发工具',
-        description TEXT NOT NULL DEFAULT '',
-        link_url TEXT NOT NULL UNIQUE,
-        icon TEXT NOT NULL DEFAULT 'globe',
-        sort_order INTEGER NOT NULL DEFAULT 0,
-        is_visible INTEGER NOT NULL DEFAULT 1,
+export async function ensureManagedToolsInfrastructure(db: D1Database): Promise<void> {
+  const pending = initialization.get(db)
+  if (pending) return pending
+  const task = (async () => {
+    const existing = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'managed_tools'").first<{ name: string }>()
+    if (existing) return
+    await db.batch([
+      db.prepare(`CREATE TABLE IF NOT EXISTS managed_tools (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT '开发工具', description TEXT NOT NULL DEFAULT '',
+        link_url TEXT NOT NULL UNIQUE, icon TEXT NOT NULL DEFAULT 'globe',
+        sort_order INTEGER NOT NULL DEFAULT 0, is_visible INTEGER NOT NULL DEFAULT 1,
         created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
         updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
-      )
-    `).run()
-    await db.prepare(
-      'CREATE INDEX IF NOT EXISTS idx_managed_tools_sort ON managed_tools(sort_order, id)'
-    ).run()
-
-    for (const [index, tool] of DEFAULT_TOOLS.entries()) {
-      await db.prepare(`
-        INSERT INTO managed_tools
-          (name, category, description, link_url, icon, sort_order, is_visible)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).bind(
-        tool.name,
-        tool.category,
-        tool.description,
-        tool.link_url,
-        tool.icon,
-        (index + 1) * 10,
-        tool.is_visible,
-      ).run()
-    }
-  }
-
-  infrastructureReady = true
+      )`),
+      db.prepare('CREATE INDEX IF NOT EXISTS idx_managed_tools_sort ON managed_tools(sort_order, id)'),
+      ...DEFAULT_TOOLS.map((tool, index) => db.prepare(`INSERT OR IGNORE INTO managed_tools
+        (name, category, description, link_url, icon, sort_order, is_visible)
+        SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM site_settings WHERE key = 'managed_tools_initialized')`)
+        .bind(tool.name, tool.category, tool.description, tool.link_url, tool.icon, (index + 1) * 10, tool.is_visible)),
+      db.prepare("INSERT OR IGNORE INTO site_settings (key, value) VALUES ('managed_tools_initialized', '1')"),
+    ])
+  })()
+  initialization.set(db, task)
+  try { await task } catch (error) { initialization.delete(db); throw error }
 }
 
 export async function getManagedTools(db: D1Database): Promise<ManagedTool[]> {
@@ -180,11 +161,10 @@ export async function deleteManagedTool(db: D1Database, id: number): Promise<boo
 
 export async function reorderManagedTools(db: D1Database, ids: number[]): Promise<void> {
   await ensureManagedToolsInfrastructure(db)
-  for (const [index, id] of ids.entries()) {
-    await db.prepare(
-      "UPDATE managed_tools SET sort_order = ?, updated_at = strftime('%s', 'now') WHERE id = ?"
-    ).bind((index + 1) * 10, id).run()
-  }
+  if (!ids.length) return
+  await db.batch(ids.map((id, index) => db.prepare(
+    "UPDATE managed_tools SET sort_order = ?, updated_at = strftime('%s', 'now') WHERE id = ?"
+  ).bind((index + 1) * 10, id)))
 }
 
 export function parseManagedToolInput(value: unknown, partial = false): Partial<ManagedToolInput> {
