@@ -110,3 +110,5 @@ npx wrangler secret put ADMIN_TOKEN_SALT -c wrangler.local.toml
 - `wrangler.local.toml`
 
 两处的 `NEXT_PUBLIC_SITE_URL` 必须一致。
+
+首次部署新数据库时运行 `bash scripts/cf-deploy.sh --init` 初始化表和默认设置；常规部署运行 `bash scripts/cf-deploy.sh`，不会重建或重新播种数据库。已有数据库的结构变更请按需执行 `db/migrations/` 中对应的增量迁移。

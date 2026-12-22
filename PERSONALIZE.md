@@ -13,7 +13,7 @@
 
 ## 2. 修改关注方向
 
-首页的三个方向卡片位于 `components/themes/HomeVariantA.tsx` 的 `focusAreas`。可以替换为真实项目，并在后续为每个项目增加详情页。
+首页项目通过后台 `/admin/projects` 管理，支持设置网站和 GitHub 链接以及显示顺序。
 
 ## 3. 修改导航
 

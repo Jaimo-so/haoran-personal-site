@@ -1,7 +1,7 @@
 const DEFAULT_POST_COVER_IMAGES = [
   '/images/haoran-ip.png',
 ] as const
-const DEFAULT_SITE_COVER_IMAGE = DEFAULT_POST_COVER_IMAGES[0]
+const DEFAULT_SITE_COVER_IMAGE = '/images/haoran-og.jpg'
 
 const FALLBACK_COVER_SEED = 'qmblog-default-cover'
 
