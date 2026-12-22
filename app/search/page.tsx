@@ -96,10 +96,7 @@ export default async function SearchPage({
                   animation: `fadeInUp 0.4s ease-out ${index * 0.05}s both`
                 }}
               >
-                <Link
-                  href={`/${post.slug}`}
-                  className="block py-6 sm:py-7 relative transition-colors duration-200 hover:bg-[var(--editor-panel)]"
-                >
+                <div className="block py-6 sm:py-7 relative transition-colors duration-200 hover:bg-[var(--editor-panel)]">
                   <div className="absolute left-0 top-6 bottom-6 w-1 bg-[var(--editor-accent)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
                   <div className="pl-0 group-hover:pl-5 transition-[padding] duration-200">
@@ -107,7 +104,7 @@ export default async function SearchPage({
                       className="text-lg sm:text-xl font-medium text-[var(--editor-ink)] leading-snug mb-2 group-hover:text-[var(--editor-accent)] transition-colors duration-200 flex items-center gap-2"
                       style={{ fontFamily: 'Georgia, "Noto Serif SC", serif' }}
                     >
-                      {post.title}
+                      <Link href={`/${post.slug}`} className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-2">{post.title}</Link>
                       {post.password && (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--editor-muted)] flex-shrink-0">
                           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -136,7 +133,7 @@ export default async function SearchPage({
                             return categorySlug ? (
                               <Link
                                 href={`/category/${categorySlug}`}
-                                className="px-2 py-0.5 rounded-full bg-[var(--editor-accent)]/8 text-[var(--editor-accent)] font-medium border border-[var(--editor-accent)]/15 hover:bg-[var(--editor-accent)]/12 transition-colors"
+                                className="relative z-10 px-2 py-0.5 rounded-full bg-[var(--editor-accent)]/8 text-[var(--editor-accent)] font-medium border border-[var(--editor-accent)]/15 hover:bg-[var(--editor-accent)]/12 transition-colors"
                               >
                                 {post.category}
                               </Link>
@@ -150,7 +147,7 @@ export default async function SearchPage({
                         )}
                     </div>
                   </div>
-                </Link>
+                </div>
               </article>
             ))}
           </div>
