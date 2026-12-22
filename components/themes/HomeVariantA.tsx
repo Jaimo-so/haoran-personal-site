@@ -170,7 +170,7 @@ export function HomeVariantA({ initialTheme, posts, categories, navLinks, curren
             <div className="hero-bottom"><p>{personalContent.hero.introduction}</p><a className="button" href="#work">查看我的项目 <ArrowUpRight size={16} aria-hidden="true" /></a></div>
           </div>
           <div className="hero-portrait">
-            <Image className="hero-ip" src="/images/haoran-ip.png" alt="个人 IP 形象：戴着黑框眼镜、身穿浅蓝色套装的可爱男孩" width={1202} height={1308} preload />
+            <Image className="hero-ip" src="/images/haoran-ip.webp" alt="个人 IP 形象：戴着黑框眼镜、身穿浅蓝色套装的可爱男孩" width={1202} height={1308} preload />
           </div>
         </section>
 

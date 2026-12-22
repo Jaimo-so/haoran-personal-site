@@ -52,6 +52,6 @@ describe('default cover images', () => {
 
   it('resolves the site-wide fallback cover image', () => {
     expect(resolveDefaultSiteCoverImage('https://blog.qiaomu.ai'))
-      .toBe('https://blog.qiaomu.ai/images/haoran-ip.png')
+      .toBe('https://blog.qiaomu.ai/images/haoran-og.jpg')
   })
 })
